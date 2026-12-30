@@ -1,0 +1,10 @@
+{
+  "name": "honest-pass-demo-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API Idempotency & Credit-Reservation Ledger demo service for honest-pass",
+  "scripts": {
+    "test": "node --test"
+  }
+}

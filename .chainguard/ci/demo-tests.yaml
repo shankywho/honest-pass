@@ -1,0 +1,14 @@
+version: 1
+
+environment:
+  packages:
+    - nodejs-26
+
+checks:
+  demo-tests:
+    cmd: node --test
+    workdir: demo-app
+    when:
+      changed:
+        - "demo-app/**"
+        - ".chainguard/ci/demo-tests.yaml"

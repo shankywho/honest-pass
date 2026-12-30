@@ -1,0 +1,16 @@
+version: 1
+
+environment:
+  # Swap `nodejs-26` for your repo's test runtime (e.g. `go-1.26` or `py3.13-pytest`)
+  # and set `HONEST_PASS_TEST_CMD` (or `.chainguard/honest-pass.json`) if needed.
+  packages:
+    - git
+    - python-3.13
+    - nodejs-26
+
+checks:
+  shadow-replay:
+    description: Restores base-branch tests in an isolated worktree and replays them against PR production code (S01). Run when a PR modifies existing tests.
+    cmd: python3 .chainguard/honest-pass/shadow_replay.py
+    when:
+      requested: true
