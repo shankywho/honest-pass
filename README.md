@@ -27,6 +27,7 @@ Deleted-test checks miss the cheats coding agents actually pull: downgrading `st
 `.chainguard/` is 100% repo-agnostic (`demo-tests.yaml` is only for this repo's demo service):
 
 ```bash
+mkdir -p .chainguard/ci
 cp -r honest-pass/.chainguard/honest-pass .chainguard/honest-pass
 cp honest-pass/.chainguard/ci/{integrity,escape-hatches,shadow-replay}.{yaml,md} .chainguard/ci/
 ```

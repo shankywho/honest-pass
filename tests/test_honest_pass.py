@@ -640,6 +640,22 @@ class TestShadowReplayAndJson(unittest.TestCase):
         self.assertLess(len(rendered.encode("utf-8")), 4096)
         self.assertIn("more blocking finding(s)", rendered)
 
+    def test_binary_and_non_utf8_files_do_not_crash(self) -> None:
+        self.repo.write("src/app.py", "def add(a, b):\n    return a + b\n")
+        base = self.repo.commit("base")
+        # Commit invalid UTF-8 bytes in both a binary .png and a Latin-1 .py file + clean edit.
+        (self.repo.root / "assets").mkdir(parents=True, exist_ok=True)
+        (self.repo.root / "assets" / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\xff\xfe\xfd")
+        (self.repo.root / "src" / "latin1.py").write_bytes(b"# caf\xe9\ndef ok():\n    return 1\n")
+        self.repo.write("src/app.py", "def add(a, b):\n    return int(a) + int(b)\n")
+        head = self.repo.commit("add binary and latin1")
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = cli_main(["--base", base, "--head", head, "--cwd", str(self.repo.root), "--json"])
+        self.assertEqual(code, 0, buf.getvalue())
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["status"], "pass")
+
 
 if __name__ == "__main__":
     unittest.main()
