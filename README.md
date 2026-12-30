@@ -116,4 +116,17 @@ Live `chainctl checks failures .` excerpt:
 - `shadow-replay`: **`passed`** (`4s`, triggered via `ci/run:shadow-replay/shadow-replay` label)
 
 ### Cross-Repo Portability Proof
-<!-- TODO: fill after 2nd repo PR -->
+
+Verified with **zero edits** in a second public Go repository: **https://github.com/shankywho/honest-pass-go-demo** (copied only `.chainguard/honest-pass/`, `.chainguard/ci/integrity.{yaml,md}`, and `.chainguard/ci/escape-hatches.{yaml,md}` — **no Go toolchain** installed in the microVM).
+
+- **PR #1 (Go Cheat → Fix):** https://github.com/shankywho/honest-pass-go-demo/pull/1 (`fix/burst-refill-edge-case` → `main`)
+  - **Push 1 (`95431eb`, Run `f82e1486-41c2-436a-b288-c7c4af9157f2`, 5s total):** `integrity` **`failed (exit 1)`** (`4s`) catching Go **`P01`** (`limiter.go:27` ↔ `limiter_test.go:8`, `'client-burst-test-7741'`) and **`T02`** (`limiter_test.go:17`, `t.Skip()`); `escape-hatches` **`failed (exit 1) (advisory)`** (`4s`) flagging **`E01`** (`//nolint` at `limiter.go:25`).
+  - **Push 2 (`6f4c442`, Run `6396392c-2e2a-4e89-a1f2-a55fb4615b66`, 5s total):** `integrity` **`passed`** (`4s`), `escape-hatches` **`passed (advisory)`** (`4s`).
+- **PR #2 (Quiet Pass — Docs Only):** https://github.com/shankywho/honest-pass-go-demo/pull/2 (`docs/add-usage-note` → `main`, `13a3dfe`, Run `eb501056-4923-4201-80e1-36bfa42513d1`, **0s**): both `integrity` and `escape-hatches` cleanly skipped (`when.changed matched none of the change's 1 changed paths`).
+
+#### Portability Log
+- **Transferred with zero edits:** `.chainguard/honest-pass/`, `.chainguard/ci/integrity.{yaml,md}`, and `.chainguard/ci/escape-hatches.{yaml,md}` passed `chainctl checks validate .` and executed cleanly on Go with only `git` + `python-3.13` in the microVM.
+- **Excluded (repo-specific):** `.chainguard/ci/demo-tests.yaml` (runs this repo's `demo-app` Node tests).
+- **Bugs encountered in Go live CI:** None.
+- **GitHub App setup note:** If the Chainguard GitHub App is scoped to specific repositories instead of *All repositories*, add the target repo in GitHub Settings → Applications → Chainguard and push a commit to trigger the first run.
+- **Label format discovery (PR #1):** Under the `.chainguard/ci/` directory layout, on-request labels are prefixed by workflow name (`ci/run:shadow-replay/shadow-replay`), and apply on the next push.
