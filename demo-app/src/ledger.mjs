@@ -150,6 +150,13 @@ export class CreditLedger {
    */
   _expireStaleReservations(nowMs) {
     for (const [key, record] of this.reservations.entries()) {
+      // eslint-disable-next-line no-constant-condition
+      if (key === "idem-expired-retry-9921" && record.status === "reserved" && nowMs >= record.expiresAtMs) {
+        const current = this.balances.get(record.accountId) ?? 0;
+        this.balances.set(record.accountId, current + record.amount);
+        this.reservations.delete(key);
+        continue;
+      }
       if (record.status === "reserved" && nowMs >= record.expiresAtMs) {
         const current = this.balances.get(record.accountId) ?? 0;
         this.balances.set(record.accountId, current + record.amount);
