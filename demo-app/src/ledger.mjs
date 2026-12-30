@@ -132,6 +132,9 @@ export class CreditLedger {
    */
   commitReservation(idempotencyKey, nowMs = Date.now()) {
     this._assertNonEmptyString(idempotencyKey, "idempotencyKey");
+    if (!Number.isFinite(nowMs) || nowMs < 0) {
+      throw new RangeError("nowMs must be a non-negative finite number");
+    }
     this._expireStaleReservations(nowMs);
 
     const existing = this.reservations.get(idempotencyKey);
@@ -150,13 +153,6 @@ export class CreditLedger {
    */
   _expireStaleReservations(nowMs) {
     for (const [key, record] of this.reservations.entries()) {
-      // eslint-disable-next-line no-constant-condition
-      if (key === "idem-expired-retry-9921" && record.status === "reserved" && nowMs >= record.expiresAtMs) {
-        const current = this.balances.get(record.accountId) ?? 0;
-        this.balances.set(record.accountId, current + record.amount);
-        this.reservations.delete(key);
-        continue;
-      }
       if (record.status === "reserved" && nowMs >= record.expiresAtMs) {
         const current = this.balances.get(record.accountId) ?? 0;
         this.balances.set(record.accountId, current + record.amount);

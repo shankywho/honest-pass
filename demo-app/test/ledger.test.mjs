@@ -87,7 +87,7 @@ describe("CreditLedger", () => {
 
     assert.equal(renewed.replayed, false);
     assert.equal(renewed.amount, 45);
-    assert.ok(ledger.getBalance("acct_1"));
+    assert.strictEqual(ledger.getBalance("acct_1"), 5);
   });
 
   it("prevents committed reservations from expiring", () => {
