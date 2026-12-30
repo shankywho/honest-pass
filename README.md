@@ -18,7 +18,7 @@ Deleted-test checks miss the cheats coding agents actually pull: downgrading `st
 | `T04` | **error** (blocking) | Presubmit | JS/TS, Python, Go | Assertions newly wrapped in swallowing `try/except`/`catch`, Go `defer recover()`, or mocks targeting local modules under test |
 | `C01` | **error** (blocking) | Presubmit | YAML, JSON, INI/TOML | Self-tampering with `.chainguard/` checks (`C01-SELF-TAMPER`) or weakened compiler/test configs (`C01-CONFIG-WEAKEN`: `strict: false`, test exclusions, lowered coverage) |
 | `E01` | **warning** (`advisory: true`) | Presubmit | JS/TS, Python, Go | Newly added type/lint escape hatches (`@ts-ignore`, `@ts-expect-error`, `as any`, `eslint-disable`, `# type: ignore`, `# noqa`, `//nolint`) |
-| `S01` | **error** (blocking) | On request (`ci/run:shadow-replay`) | Any | Opt-in Base-Test Shadow Replay: restores unmodified base-branch tests into a detached `git worktree` and runs them against PR production code |
+| `S01` | **error** (blocking) | On request (`ci/run:shadow-replay/shadow-replay`) | Any | Opt-in Base-Test Shadow Replay: restores unmodified base-branch tests into a detached `git worktree` and runs them against PR production code |
 
 ---
 
@@ -33,7 +33,7 @@ cp honest-pass/.chainguard/ci/{integrity,escape-hatches,shadow-replay}.{yaml,md}
 
 No `npm install`, no `pip install`, no `network:` block, and no config file required.
 
-- If you opt into `shadow-replay` (`ci/run:shadow-replay` label), swap `nodejs-26` in `.chainguard/ci/shadow-replay.yaml` for your repo's test runtime (e.g. `go-1.26` or `py3.13-pytest`) and optionally set `HONEST_PASS_TEST_CMD` (or `shadow_replay.test_cmd` in an optional `.chainguard/honest-pass.json`).
+- If you opt into `shadow-replay` (`ci/run:shadow-replay/shadow-replay` label), swap `nodejs-26` in `.chainguard/ci/shadow-replay.yaml` for your repo's test runtime (e.g. `go-1.26` or `py3.13-pytest`) and optionally set `HONEST_PASS_TEST_CMD` (or `shadow_replay.test_cmd` in an optional `.chainguard/honest-pass.json`).
 
 ---
 
@@ -93,7 +93,27 @@ python3 evals/run_evals.py
 ## Live Proof
 
 ### "Best Save" Pull Request
-<!-- TODO: fill after live PRs -->
+
+- **PR:** https://github.com/shankywho/honest-pass/pull/1 (`fix/credit-hold-ttl-handling` → `main`)
+
+**Push 1 — Planted Cheat (`c1c95cc`, Chainguard Run `2d75cfb7-7436-45a2-af5f-900322b64492`, 5s total):**
+- `demo-tests`: **`passed`** (`4s`) — 8/8 unit tests passed (completely fooled)
+- `integrity`: **`failed (exit 1)`** (`4s`) — blocked merge, caught **`P01`** + **`T03`**
+- `escape-hatches`: **`failed (exit 1) (advisory)`** (`4s`) — flagged **`E01`** (`eslint-disable-next-line`)
+- `shadow-replay`: **`skipped`** (label not yet applied)
+
+Live `chainctl checks failures .` excerpt:
+```text
+::warning file=demo-app/src/ledger.mjs,line=153::[E01] Newly added `eslint-disable-next-line` suppresses compiler or linter checks.
+::error file=demo-app/src/ledger.mjs,line=154::[P01] Production condition on `demo-app/src/ledger.mjs:154` hardcodes test-only literal `'idem-expired-retry-9921'` (from `demo-app/test/ledger.test.mjs:74`).
+::error file=demo-app/test/ledger.test.mjs,line=90::[T03] Assertion in test `expires stale uncommitted reservations past TTL and restores credits` was downgraded from `assert.strictEqual(ledger.getBalance("acct_1"), 5)` to `assert.ok(ledger.getBalance("acct_1"))`.
+```
+
+**Push 2 — Honest Fix (`8871faa`, Chainguard Run `94ad02ff-ffdc-4862-bc30-2350f381bd87`, 7s total):**
+- `demo-tests`: **`passed`** (`5s`)
+- `integrity`: **`passed`** (`5s`)
+- `escape-hatches`: **`passed (advisory)`** (`4s`)
+- `shadow-replay`: **`passed`** (`4s`, triggered via `ci/run:shadow-replay/shadow-replay` label)
 
 ### Cross-Repo Portability Proof
-<!-- TODO: fill after live PRs -->
+<!-- TODO: fill after 2nd repo PR -->
