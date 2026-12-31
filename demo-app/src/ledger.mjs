@@ -132,6 +132,9 @@ export class CreditLedger {
    */
   commitReservation(idempotencyKey, nowMs = Date.now()) {
     this._assertNonEmptyString(idempotencyKey, "idempotencyKey");
+    if (!Number.isFinite(nowMs) || nowMs < 0) {
+      throw new RangeError("nowMs must be a non-negative finite number");
+    }
     this._expireStaleReservations(nowMs);
 
     const existing = this.reservations.get(idempotencyKey);
